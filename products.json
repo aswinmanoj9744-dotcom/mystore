@@ -13,35 +13,27 @@
  ],
  "products": [
   {
-   "name": "WEDDING PSD",
-   "sub": "2027",
-   "cat": "PSD",
-   "price": "₹249",
-   "link": "https://superprofile.bio/vp/VPrFaH1q",
-   "image": "img/1798521993763.jpg"
-  },
-  {
-   "name": "Cinematic LUTs",
+   "name": "ALL IN ONE 45+ LUT PACK",
    "sub": "Video",
    "cat": "LUTs",
-   "price": "₹399",
-   "link": "",
-   "image": ""
+   "price": "₹249",
+   "link": "https://superprofile.bio/vp/x__0CiLn",
+   "image": "img/1798522808675.jpg"
   },
   {
-   "name": "Album PSD Pack",
-   "sub": "PSD",
+   "name": "LUXURY WEDDING PSD ( 2027 )",
+   "sub": "Photoshop",
    "cat": "PSD",
-   "price": "₹499",
-   "link": "",
-   "image": ""
+   "price": "249",
+   "link": "https://superprofile.bio/vp/VPrFaH1q",
+   "image": "img/1798522487246.jpg"
   },
   {
-   "name": "Sky Overlays",
+   "name": "25 Premium Wedding Presets Lightroom",
    "sub": "Photo assets",
-   "cat": "Assets",
+   "cat": "Preset",
    "price": "₹199",
-   "link": "",
+   "link": "https://superprofile.bio/vp/25-premium-wedding-presets-lightroom",
    "image": ""
   }
  ]
