@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Store</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080c12;color:#fff;font:14px system-ui,sans-serif;padding:16px 16px 100px}
+main{max-width:960px;margin:auto}
+a{color:inherit;text-decoration:none}
+header small{color:#8a93a3;display:block}header b{font-size:17px}
+input{width:100%;margin:16px 0;padding:15px 20px;border:0;border-radius:30px;background:#161c26;color:#fff;font-size:16px}
+#chips{display:flex;gap:10px;overflow-x:auto;margin-bottom:16px}
+button{border:0;border-radius:30px;padding:11px 22px;background:#161c26;color:#fff;white-space:nowrap;cursor:pointer}
+button.on{background:#ccf261;color:#000}
+#ban{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none}
+.b{flex:0 0 100%;scroll-snap-align:start;height:210px;border-radius:20px;background:#111823;position:relative;overflow:hidden;padding:22px}
+.b img{position:absolute;right:0;top:0;width:58%;height:100%;object-fit:cover;border-radius:60px 0 0 0;background:#ccf261}
+.b div{position:relative;width:60%;text-shadow:0 1px 8px #000}.b small{color:#ccf261}.b h2{margin:8px 0;font-size:23px}
+.b span{display:inline-block;margin-top:18px;background:#fff;color:#000;text-shadow:none;padding:11px 20px;border-radius:30px;font-weight:600}
+h3{font-size:19px;margin:22px 0 14px}
+#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){#grid{grid-template-columns:repeat(4,1fr)}.b{height:320px}}
+.c{background:#161d28;border-radius:18px;padding:10px;position:relative;transition:transform .15s}.c:active{transform:scale(.97)}
+.c img,.ph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#222c3b}
+.c b{display:block;margin-top:10px}.c small{color:#8a93a3}.c p{font-weight:700;margin-top:6px;font-size:16px}
+.h{position:absolute;right:16px;top:16px;padding:6px 10px;background:#0009}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#080c12ee}
+nav button{width:50px;height:50px;padding:0;font-size:22px}
+</style></head><body><main>
+<header><small id="tag"></small><b id="store"></b></header>
+<input id="q" type="search" placeholder="Search presets, LUTs, PSDs…">
+<div id="chips"></div><div id="ban"></div>
+<h3 id="head">Popular right now</h3><div id="grid"></div></main>
+<nav><button class="on" id="home" aria-label="Home">⌂</button><button id="find" aria-label="Search">⌕</button><button id="fav" aria-label="Saved">♡</button><a id="me" aria-label="Contact" hidden></a></nav>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),url=u=>/^https?:\/\//.test(u)?esc(u):'#';
+let D,cat='All',favOnly=false,likes=[];try{likes=JSON.parse(localStorage.likes||'[]')}catch(e){}
+const img=(s,a)=>s?`<img src="${esc(s)}" alt="${esc(a)}" loading="lazy" decoding="async">`:'<div class="ph"></div>';
+function draw(){
+ const q=$('q').value.toLowerCase();
+ $('chips').innerHTML=['All',...new Set(D.products.map(p=>p.cat).filter(Boolean))].map(c=>`<button class="${c==cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+ $('head').textContent=favOnly?'Saved':'Popular right now';
+ $('grid').innerHTML=D.products.filter(p=>(cat=='All'||p.cat==cat)&&(!favOnly||likes.includes(p.name))&&(p.name+p.sub+p.cat).toLowerCase().includes(q)).map(p=>`<div class="c"><a class="buy" href="${url(p.link)}">${img(p.image,p.name)}<b>${esc(p.name)}</b><small>${esc(p.sub)}</small><p>${esc(p.price)}</p></a><button class="h" data-l="${esc(p.name)}" aria-label="Save">${likes.includes(p.name)?'♥':'♡'}</button></div>`).join('')||'<p>No products found</p>';
+}
+document.onclick=e=>{const t=e.target.closest('button,.buy');if(!t)return;
+ if(t.matches('.buy')){window.fbq&&fbq('track','InitiateCheckout');return}
+ if(t.dataset.c)cat=t.dataset.c;
+ else if(t.dataset.l){const n=t.dataset.l;likes=likes.includes(n)?likes.filter(x=>x!=n):[...likes,n];try{localStorage.likes=JSON.stringify(likes)}catch(e){}}
+ else if(t.id=='fav')favOnly=true;else if(t.id=='home'){favOnly=false;cat='All';$('q').value='';scrollTo(0,0)}else if(t.id=='find'){$('q').focus();return}
+ draw()};
+$('q').oninput=draw;
+fetch('products.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;document.title=d.store;$('store').textContent=d.store;$('tag').textContent=d.tagline;
+ $('ban').innerHTML=d.banners.map(b=>`<a class="b buy" href="${url(b.link)}">${b.image?`<img src="${esc(b.image)}" alt="">`:''}<div><small>${esc(b.label)}</small><h2>${esc(b.title)}</h2>${esc(b.sub)}<br><span>Shop now</span></div></a>`).join('');
+ if(/^\d+$/.test(d.pixel)){!function(f,b){if(f.fbq)return;const n=f.fbq=function(){n.callMethod?n.callMethod(...arguments):n.queue.push(arguments)};n.queue=[];n.loaded=true;n.version='2.0';const s=b.createElement('script');s.async=true;s.src='https://connect.facebook.net/en_US/fbevents.js';b.head.appendChild(s)}(window,document);fbq('init',d.pixel);fbq('track','PageView')}
+ draw()});
+</script></body></html>

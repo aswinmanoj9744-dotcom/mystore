@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Edit store</title>
+<style>body{font:15px system-ui;background:#080c12;color:#fff;max-width:560px;margin:auto;padding:16px}input{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:11px;border:1px solid #334;border-radius:10px;background:#161c26;color:#fff;font-size:16px}fieldset{border:1px solid #334;border-radius:14px;margin:12px 0}button{padding:12px 18px;margin:4px;border:0;border-radius:20px;background:#ccf261;color:#000}img{max-width:120px}</style></head><body>
+<h2>Edit store</h2>
+<div id="login"><input id="repo" placeholder="GitHub username/repository"><input id="key" type="password" placeholder="GitHub token"><button id="go">Log in</button></div>
+<div id="form"></div><p id="msg" role="status"></p>
+<script>
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;let D,sha;
+try{$('repo').value=localStorage.repo||'';$('key').value=localStorage.key||''}catch(e){}
+async function gh(path,body){const r=await fetch(`https://api.github.com/repos/${$('repo').value.trim()}/contents/${path}`,{method:body?'PUT':'GET',cache:'no-store',headers:{Authorization:'Bearer '+$('key').value.trim()},body:body&&JSON.stringify(body)});if(!r.ok)throw Error('Failed ('+r.status+'). Check the repository name and token.');return r.json()}
+const b64=s=>btoa(Array.from(new TextEncoder().encode(s),c=>String.fromCharCode(c)).join(''));
+$('go').onclick=async()=>{try{const f=await gh('products.json');sha=f.sha;D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0))));try{localStorage.repo=$('repo').value;localStorage.key=$('key').value}catch(e){}$('login').hidden=true;draw();say('')}catch(e){say(e.message)}};
+function field(o,k,label){const i=document.createElement('input');i.placeholder=i.ariaLabel=label;i.value=o[k]||'';i.oninput=()=>o[k]=i.value.trim();return i}
+function btn(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;return b}
+function photo(o){const w=document.createElement('label'),i=document.createElement('input');w.textContent=o.image?'Change photo ✓':'Add photo';i.type='file';i.accept='image/*';
+ i.onchange=async()=>{try{say('Uploading photo…');const m=await createImageBitmap(i.files[0]),s=Math.min(1,1000/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*s;c.height=m.height*s;c.getContext('2d').drawImage(m,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.8),p=`img/${Date.now()}.jpg`;await gh(p,{message:'photo',content:u.split(',')[1]});o.image=p;const v=new Image();v.src=u;w.append(v);say('Photo uploaded. Press Save.')}catch(e){say(e.message)}};w.append(i);return w}
+function draw(){const F=$('form');F.textContent='';
+ F.append(field(D,'store','Store name'),field(D,'tagline','Tagline'),field(D,'pixel','Meta Pixel ID (numbers only)'));
+ for(const[list,title,keys]of[['banners','Banner',{label:'Small label',title:'Title',sub:'Subtitle',link:'SuperProfile link'}],['products','Product',{name:'Name',sub:'Short description',cat:'Category',price:'Price',link:'SuperProfile link'}]]){
+  D[list].forEach((o,n)=>{const s=document.createElement('fieldset');s.innerHTML=`<legend>${title} ${n+1}</legend>`;for(const k in keys)s.append(field(o,k,keys[k]));s.append(photo(o),btn('Delete',()=>{if(s.dataset.sure){D[list].splice(n,1);draw()}else{s.dataset.sure=1;say('Press Delete again to confirm.')}}));F.append(s)});
+  F.append(btn('Add '+title.toLowerCase(),()=>{D[list].push({});draw()}))}
+ F.append(btn('Save',async()=>{try{say('Saving…');const r=await gh('products.json',{message:'update',sha,content:b64(JSON.stringify(D,null,1))});sha=r.content.sha;say('Saved. The site updates in about a minute.')}catch(e){say(e.message)}}))}
+</script></body></html>
